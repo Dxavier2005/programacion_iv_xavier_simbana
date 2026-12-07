@@ -1,212 +1,213 @@
+// ui/Paso01_TextField.kt
 package com.ute.componentes.ui.components
-
-// ui/Ejercicio_CalculadoraDescuento.kt
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-// ── Lógica de negocio (independiente de la UI) ───────────────────────────────
-
-/** Resultado detallado del cálculo, para poder mostrar subtotal y descuento. */
-data class ResultadoCompra(
-    val subtotal: Double,
-    val porcentajeDescuento: Double, // en porcentaje: 0, 5, 10, 15, 20
-    val montoDescuento: Double,
-    val totalFinal: Double
-)
-
-/**
- * Calcula la compra aplicando las reglas de negocio.
- * Devuelve null si el tipo de cliente no es válido (1, 2 o 3).
- */
-fun calcularCompraDetallada(precio: Double, cantidad: Int, tipoCliente: Int): ResultadoCompra? {
-    val subtotal = precio * cantidad
-
-    // Descuento por tipo de cliente
-    val descuentoCliente = when (tipoCliente) {
-        1 -> 0.0
-        2 -> 5.0
-        3 -> 15.0
-        else -> return null
-    }
-
-    // Descuento adicional si el total supera $200 (se acumula con el anterior)
-    val descuentoAdicional = if (subtotal > 200) 5.0 else 0.0
-
-    val porcentajeTotal = descuentoCliente + descuentoAdicional
-    val montoDescuento = subtotal * porcentajeTotal / 100
-    return ResultadoCompra(subtotal, porcentajeTotal, montoDescuento, subtotal - montoDescuento)
-}
-
-/**
- * Función solicitada: recibe los tres parámetros y devuelve el valor final a pagar.
- * Devuelve null si el tipo de cliente no es válido.
- */
-fun calcularCompra(precio: Double, cantidad: Int, tipoCliente: Int): Double? =
-    calcularCompraDetallada(precio, cantidad, tipoCliente)?.totalFinal
-
-// ── Pantalla ─────────────────────────────────────────────────────────────────
-
 @Composable
-fun CalculadoraDescuentoScreen() {
-    // Estado de los campos de entrada
-    var precioTxt by remember { mutableStateOf("") }
-    var cantidadTxt by remember { mutableStateOf("") }
-    var tipoTxt by remember { mutableStateOf("") }
-
-    // Estado del resultado y del error: solo cambian al presionar el botón
-    var resultado by remember { mutableStateOf<ResultadoCompra?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-
+fun Paso01_TextFieldScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        Text(
-            "Calculadora de descuento en una compra",
-            style = MaterialTheme.typography.titleMedium
-        )
+        Text("Paso 1 · TextField y OutlinedTextField",
+            style = MaterialTheme.typography.titleMedium)
         HorizontalDivider()
 
-        // Precio — acepta decimales
-        OutlinedTextField(
-            value = precioTxt,
-            onValueChange = { precioTxt = it },
-            label = { Text("Precio del producto ($)") },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Decimal,
-                imeAction = ImeAction.Next
-            ),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // Cantidad — solo enteros
-        OutlinedTextField(
-            value = cantidadTxt,
-            onValueChange = { cantidadTxt = it },
-            label = { Text("Cantidad") },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Next
-            ),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // Tipo de cliente
-        OutlinedTextField(
-            value = tipoTxt,
-            onValueChange = { tipoTxt = it },
-            label = { Text("Tipo de cliente") },
-            supportingText = { Text("1 = Normal, 2 = Frecuente, 3 = VIP") },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done
-            ),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Button(
-            onClick = {
-                // Se limpia el estado anterior y se valida en orden
-                resultado = null
-                error = null
-
-                val precio = precioTxt.replace(',', '.').toDoubleOrNull()
-                val cantidad = cantidadTxt.toIntOrNull()
-                val tipo = tipoTxt.toIntOrNull()
-
-                when {
-                    precio == null || precio <= 0 ->
-                        error = "El precio debe ser un número mayor que 0"
-                    cantidad == null || cantidad <= 0 ->
-                        error = "La cantidad debe ser un entero mayor que 0"
-                    tipo == null || tipo !in 1..3 ->
-                        error = "Tipo de cliente inválido: use 1 (Normal), 2 (Frecuente) o 3 (VIP)"
-                    else -> {
-                        resultado = calcularCompraDetallada(precio, cantidad, tipo)
-                        if (resultado == null) error = "No se pudo calcular la compra"
-                    }
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Calcular compra")
-        }
-
-        // Mensaje de error
-        error?.let {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
-        }
-
-        // Resultado
-        resultado?.let { r ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilaResultado("Subtotal", "$%.2f".format(r.subtotal))
-                    FilaResultado(
-                        "Descuento (%.0f%%)".format(r.porcentajeDescuento),
-                        "-$%.2f".format(r.montoDescuento)
-                    )
-                    HorizontalDivider()
-                    FilaResultado("Total a pagar", "$%.2f".format(r.totalFinal), destacado = true)
-                }
-            }
-        }
+        DemoBusqueda()
+        HorizontalDivider()
+        DemoFormularioContacto()
     }
 }
 
+// ── Demo 1: campo de búsqueda con limpiar ────────────────────────────────────
 @Composable
-private fun FilaResultado(titulo: String, valor: String, destacado: Boolean = false) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            titulo,
-            style = if (destacado) MaterialTheme.typography.titleMedium
-            else MaterialTheme.typography.bodyLarge
+private fun DemoBusqueda() {
+    var busqueda by remember { mutableStateOf("") }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Búsqueda con ícono y botón limpiar",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary)
+
+        OutlinedTextField(
+            value         = busqueda,
+            onValueChange = { busqueda = it },
+            placeholder   = { Text("Buscar contacto...") },
+            leadingIcon   = { Icon(Icons.Default.Search, contentDescription = null) },
+            // trailingIcon solo aparece cuando hay texto — evita un ícono permanente inútil
+            trailingIcon  = {
+                if (busqueda.isNotEmpty()) {
+                    IconButton(onClick = { busqueda = "" }) {
+                        Icon(Icons.Default.Clear, contentDescription = "Limpiar búsqueda")
+                    }
+                }
+            },
+            singleLine = true,
+            modifier   = Modifier.fillMaxWidth()
         )
+
+        // El texto de ayuda refleja el estado en tiempo real
         Text(
-            valor,
-            style = if (destacado) MaterialTheme.typography.titleMedium
-            else MaterialTheme.typography.bodyLarge,
-            color = if (destacado) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurface
+            text  = if (busqueda.isBlank()) "Escribe para filtrar"
+            else "Buscando: \"$busqueda\"",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+// ── Demo 2: formulario con validación completa ───────────────────────────────
+@Composable
+private fun DemoFormularioContacto() {
+    var nombre     by remember { mutableStateOf("") }
+    var email      by remember { mutableStateOf("") }
+    var telefono   by remember { mutableStateOf("") }
+    var contrasena by remember { mutableStateOf("") }
+    var verPass    by remember { mutableStateOf(false) }
+
+    // Validaciones derivadas del estado — se recalculan en cada recomposición
+    val nombreValido   = nombre.trim().length >= 2
+    val emailValido    = email.contains("@") && email.contains(".")
+    val telefonoValido = telefono.length >= 7 && telefono.all { it.isDigit() || it == '+' || it == ' ' }
+    val passValida     = contrasena.length >= 8
+
+    val formularioValido = nombreValido && emailValido && telefonoValido && passValida
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Formulario nuevo contacto",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary)
+
+        // Nombre — validación básica de longitud
+        OutlinedTextField(
+            value           = nombre,
+            onValueChange   = { nombre = it },
+            label           = { Text("Nombre completo") },
+            leadingIcon     = { Icon(Icons.Default.Person, contentDescription = null) },
+            isError         = nombre.isNotEmpty() && !nombreValido,
+            supportingText  = {
+                when {
+                    nombre.isNotEmpty() && !nombreValido ->
+                        Text("Mínimo 2 caracteres", color = MaterialTheme.colorScheme.error)
+                    nombreValido ->
+                        Text("✓ Nombre válido", color = MaterialTheme.colorScheme.primary)
+                    else -> Text("Requerido")
+                }
+            },
+            // keyboardOptions configura el teclado del sistema operativo
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            singleLine      = true,
+            modifier        = Modifier.fillMaxWidth()
+        )
+
+        // Email — KeyboardType.Email activa el teclado con @ visible
+        OutlinedTextField(
+            value           = email,
+            onValueChange   = { email = it },
+            label           = { Text("Correo electrónico") },
+            placeholder     = { Text("usuario@dominio.com") },
+            leadingIcon     = { Icon(Icons.Default.Email, contentDescription = null) },
+            isError         = email.isNotEmpty() && !emailValido,
+            supportingText  = {
+                if (email.isNotEmpty() && !emailValido)
+                    Text("Formato inválido (requiere @ y dominio)",
+                        color = MaterialTheme.colorScheme.error)
+            },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                imeAction    = ImeAction.Next
+            ),
+            singleLine  = true,
+            modifier    = Modifier.fillMaxWidth()
+        )
+
+        // Teléfono — KeyboardType.Phone activa teclado numérico
+        OutlinedTextField(
+            value           = telefono,
+            onValueChange   = { telefono = it },
+            label           = { Text("Teléfono") },
+            placeholder     = { Text("+593 99 999 9999") },
+            leadingIcon     = { Icon(Icons.Default.Phone, contentDescription = null) },
+            isError         = telefono.isNotEmpty() && !telefonoValido,
+            supportingText  = {
+                if (telefono.isNotEmpty() && !telefonoValido)
+                    Text("Mínimo 7 dígitos",
+                        color = MaterialTheme.colorScheme.error)
+            },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Phone,
+                imeAction    = ImeAction.Next
+            ),
+            singleLine  = true,
+            modifier    = Modifier.fillMaxWidth()
+        )
+
+        // Contraseña — VisualTransformation oculta el texto
+        // El trailingIcon alterna entre ocultar y mostrar
+        OutlinedTextField(
+            value           = contrasena,
+            onValueChange   = { contrasena = it },
+            label           = { Text("Contraseña") },
+            leadingIcon     = { Icon(Icons.Default.Lock, contentDescription = null) },
+            trailingIcon    = {
+                IconButton(onClick = { verPass = !verPass }) {
+                    Icon(
+                        imageVector        = if (verPass) Icons.Default.VisibilityOff
+                        else Icons.Default.Visibility,
+                        contentDescription = if (verPass) "Ocultar contraseña"
+                        else "Mostrar contraseña"
+                    )
+                }
+            },
+            // PasswordVisualTransformation reemplaza cada char por un punto
+            // VisualTransformation.None muestra el texto tal cual
+            visualTransformation = if (verPass) VisualTransformation.None
+            else PasswordVisualTransformation(),
+            isError         = contrasena.isNotEmpty() && !passValida,
+            supportingText  = {
+                Text(
+                    text  = "${contrasena.length}/8 caracteres mínimos",
+                    color = if (passValida) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction    = ImeAction.Done
+            ),
+            singleLine  = true,
+            modifier    = Modifier.fillMaxWidth()
+        )
+
+        Button(
+            onClick  = { /* Paso 6: mostrará un diálogo de confirmación */ },
+            enabled  = formularioValido,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (formularioValido) "Guardar contacto ✓" else "Completa todos los campos")
+        }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun CalculadoraDescuento_Preview() {
-    MaterialTheme { CalculadoraDescuentoScreen() }
+fun Paso01_Preview() {
+    MaterialTheme { Paso01_TextFieldScreen() }
 }
