@@ -1,6 +1,5 @@
-
-
 package com.ute.componentes.ui.components
+
 
 
 import androidx.compose.runtime.Composable
@@ -33,15 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 
 
 // FUNCIÓN PARA CONTAR NÚMEROS PARES E IMPARES
-fun contarParesImpares(limiteTexto: String): String {
-
-
-    val limite = limiteTexto.toIntOrNull()
-
-
-    if (limite == null || limite <= 0) {
-        return "Escribe un número entero mayor a 0"
-    }
+fun contarParesImpares(limite: Int): Pair<Int, Int> {
 
 
     var pares = 0
@@ -49,8 +40,6 @@ fun contarParesImpares(limiteTexto: String): String {
 
 
     for (numero in 1..limite) {
-
-
         if (numero % 2 == 0) {
             pares++
         } else {
@@ -59,7 +48,7 @@ fun contarParesImpares(limiteTexto: String): String {
     }
 
 
-    return "Entre 1 y $limite hay: $pares pares y $impares impares"
+    return Pair(pares, impares)
 }
 
 
@@ -74,6 +63,9 @@ fun ConteoConBoton() {
 
 
     var resultado by remember { mutableStateOf("") }
+
+
+    var mensajeError by remember { mutableStateOf("") }
 
 
     Column(
@@ -105,11 +97,43 @@ fun ConteoConBoton() {
         // BOTÓN PARA EJECUTAR EL CONTEO
         Button(
             onClick = {
-                resultado = contarParesImpares(limiteTexto)
+
+
+                val limite = limiteTexto.toIntOrNull()
+
+
+                if (limite != null && limite > 0) {
+
+
+                    // LLAMADA A LA FUNCIÓN
+                    val (pares, impares) = contarParesImpares(limite)
+
+
+                    resultado = "Entre 1 y $limite hay: $pares pares y $impares impares"
+
+
+                    mensajeError = ""
+
+
+                } else {
+
+
+                    mensajeError = "Escribe un número entero mayor a 0"
+                    resultado = ""
+                }
             },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Contar números")
+        }
+
+
+        // MOSTRAR MENSAJE DE ERROR
+        if (mensajeError.isNotEmpty()) {
+            Text(
+                text = mensajeError,
+                color = MaterialTheme.colorScheme.error
+            )
         }
 
 
@@ -123,9 +147,3 @@ fun ConteoConBoton() {
         }
     }
 }
-
-
-
-
-
-

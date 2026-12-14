@@ -1,5 +1,4 @@
 package com.ute.componentes.ui.components
-// ui/Paso02_Card.kt
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,10 +16,11 @@ import androidx.compose.ui.unit.dp
 import com.ute.componentes.models.Contacto
 import com.ute.componentes.models.contactosDeMuestra
 
+
 // ── Composable reutilizable — se usará desde el Paso 3 en adelante ───────────
 @Composable
 fun TarjetaContacto(
-    contacto:  Contacto,
+    contacto: Contacto,
     onClick:   () -> Unit = {},
     onLlamar:  () -> Unit = {},
     onFavorito: () -> Unit = {}
