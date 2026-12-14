@@ -1,4 +1,4 @@
-package com.ute.techdash.ui.permisos
+package com.ute.techdash.ui.theme.permisos
 
 
 import android.content.pm.PackageManager

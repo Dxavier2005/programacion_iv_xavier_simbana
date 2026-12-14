@@ -1,7 +1,5 @@
 package com.ute.techdash.ui.theme.hardware
 
-
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,9 +13,12 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CellTower
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.PermMedia
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ElevatedCard
@@ -49,11 +50,13 @@ private data class Destino(
 @Composable
 fun PantallaDashboard(navController: NavController) {
     val destinos = listOf(
-        Destino("gps",      "GPS",      "Coordenadas en vivo",   Icons.Default.LocationOn),
-        Destino("sensores", "Sensores", "Acelerómetro y luz",    Icons.Default.Sensors),
-        Destino("hardware", "Hardware", "Dashboard unificado",   Icons.Default.Dashboard),
-        Destino("ajustes",  "Ajustes",  "Tema, nombre y fuente", Icons.Default.Settings)
-        // ← Checkpoint 2 añade "tareas" aquí
+        Destino("gps",        "GPS",        "Coordenadas en vivo",   Icons.Default.LocationOn),
+        Destino("sensores",   "Sensores",   "Acelerómetro y luz",    Icons.Default.Sensors),
+        Destino("red",        "Red",        "Wi-Fi y datos móviles", Icons.Default.CellTower),
+        Destino("hardware",   "Hardware",   "Dashboard unificado",   Icons.Default.Dashboard),
+        Destino("multimedia", "Multimedia", "Cámara, foto y video",  Icons.Default.PermMedia),
+        Destino("permisos",   "Permisos",   "Gestión de permisos",   Icons.Default.Security),
+        Destino("ajustes",    "Ajustes",    "Tema, nombre y fuente", Icons.Default.Settings)
     )
 
     Scaffold(
@@ -90,13 +93,13 @@ fun PantallaDashboard(navController: NavController) {
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                "Módulos del curso",
+                "Módulos de Hardware y Sistema",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
             Text(
-                "Páginas 18 y 19",
+                "Selecciona un módulo para probar sus funciones",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

@@ -21,7 +21,7 @@ class MainActivityCicloVida: ComponentActivity() {
         setContent {
             TechDashTheme {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Rota la pantalla y observa Logcat")
+                    Text("Gestión de cursos sacramentales de la parroquia")
                 }
             }
         }
