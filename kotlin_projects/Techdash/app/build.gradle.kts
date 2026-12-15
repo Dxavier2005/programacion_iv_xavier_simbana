@@ -1,93 +1,102 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
+}
+
+val apiBaseUrl = localProperties.getProperty(
+    "API_BASE_URL",
+    "http://10.0.2.2:8000/api/"
+)
+
 android {
-    namespace = "com.ute.techdash"
-    compileSdk {
-        version = release(37)
-    }
+    namespace = "com.shopapp"
+    compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.ute.techdash"
-        minSdk = 24
-        targetSdk = 37
+        applicationId = "com.shopapp"
+        minSdk = 26
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "API_BASE_URL",
+            "\"$apiBaseUrl\""
+        )
     }
 
-    buildTypes {
-        release {
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
     }
 }
 
 dependencies {
+    // ── Compose BOM ───────────────────────────────────────
     implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // ── Core Android ──────────────────────────────────────
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation("androidx.compose.material:material-icons-extended")
-    // CameraX
-    val cameraxVersion = "1.4.1"
-    implementation("androidx.camera:camera-core:$cameraxVersion")
-    implementation("androidx.camera:camera-camera2:$cameraxVersion")
-    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
-    implementation("androidx.camera:camera-view:$cameraxVersion")
-    implementation("androidx.camera:camera-video:$cameraxVersion")
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.activity.compose)
 
-    // Media3 / ExoPlayer para reproducción de video
-    val media3Version = "1.5.1"
-    implementation("androidx.media3:media3-exoplayer:$media3Version")
-    implementation("androidx.media3:media3-ui:$media3Version")
+    // ── Navegación ────────────────────────────────────────
+    implementation(libs.androidx.navigation.compose)
 
-    // Coil para mostrar imágenes
-    implementation("io.coil-kt:coil-compose:2.7.0")
+    // ── Hilt DI ───────────────────────────────────────────
+    implementation(libs.hilt.android)
+    kapt(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
 
+    // ── Retrofit + OkHttp ─────────────────────────────────
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
 
+    // ── DataStore ─────────────────────────────────────────
+    implementation(libs.androidx.datastore.preferences)
 
-        // Ubicación
-        implementation("com.google.android.gms:play-services-location:21.3.0")
+    // ── Coroutines ────────────────────────────────────────
+    implementation(libs.kotlinx.coroutines.android)
 
-        // Soporte de coroutines para Tasks de Play Services — necesario para .await() en lastLocation
-        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+    // ── Serialización ─────────────────────────────────────
+    implementation(libs.kotlinx.serialization.json)
 
-    // viewModel() composable — necesario para UbicacionViewModel y SensoresViewModel en Compose
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
+    // ── Coil imágenes ─────────────────────────────────────
+    implementation(libs.coil.compose)
 
-    // Navigation Compose
-    implementation("androidx.navigation:navigation-compose:2.10.2")
-
-    // DataStore Preferences
-    implementation("androidx.datastore:datastore-preferences:1.3.0")
-
-    // Google Maps Compose (para visualizar la ubicación)
-    implementation("com.google.maps.android:maps-compose:6.2.0")
+    // ── Testing ─────────────────────────────────────────
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 }
