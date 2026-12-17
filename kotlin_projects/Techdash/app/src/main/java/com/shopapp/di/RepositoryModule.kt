@@ -1,10 +1,8 @@
-package com.shopapp.di
+// di/RepositoryModule.kt
+package com.Simbana.shopapp.di
 
-
-import com.Simbana.shopapp.data.repository.AuthRepositoryImpl
-import com.Simbana.shopapp.data.repository.CategoryRepositoryImpl
-import com.Simbana.shopapp.domain.repository.AuthRepository
-import com.Simbana.shopapp.domain.repository.CategoryRepository
+import com.Simbana.shopapp.data.repository.*
+import com.Simbana.shopapp.domain.repository.*
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -20,4 +18,7 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+
+    @Binds @Singleton
+    abstract fun bindProductRepository(impl: ProductRepositoryImpl): ProductRepository
 }
