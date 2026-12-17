@@ -1,4 +1,4 @@
-package com.shopapp.theme
+package com.Simbana.shopapp.presentation.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes

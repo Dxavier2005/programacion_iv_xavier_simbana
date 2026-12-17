@@ -1,4 +1,4 @@
-package com.shopapp
+package com.Simbana.shopapp.presentation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

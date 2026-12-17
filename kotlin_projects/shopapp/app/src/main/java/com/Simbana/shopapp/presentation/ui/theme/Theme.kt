@@ -1,4 +1,4 @@
-package com.Simbana.shopapp.theme
+package com.Simbana.shopapp.presentation.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme

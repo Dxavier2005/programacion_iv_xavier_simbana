@@ -1,4 +1,4 @@
-package com.shopapp.theme
+package com.Simbana.shopapp.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
